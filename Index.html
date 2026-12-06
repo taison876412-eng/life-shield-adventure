@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>人生盾牌大冒險：你的未來防護罩檢測站</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 確保繁體中文美觀 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff8f1',
+                            100: '#feecdc',
+                            200: '#fcd9bd',
+                            500: '#ff6b35',
+                            600: '#e85a24',
+                            700: '#c04416',
+                        },
+                        shield: {
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-in': 'bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        bounceIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.85) translateY(15px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #f4f7f6 100%);
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        /* 卡片發光與漸層質感 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #FF7E5F 0%, #FEB47B 50%, #86A8E7 100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            box-shadow: 0 6px 20px -4px rgba(255, 107, 53, 0.45);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        /* 雷達圖容器 */
+        .radar-container {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        /* 列印與截圖模式優化 */
+        .snapshot-mode .no-snapshot {
+            display: none !important;
+        }
+        .snapshot-mode {
+            background: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導航與工具列 -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-100 px-4 py-3 no-snapshot">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <!-- Logo 與標題 -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="resetGameConfirm()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-sm sm:text-base tracking-tight text-slate-800 leading-tight">人生盾牌大冒險</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-500 font-medium">未來防護罩檢測站</p>
+                </div>
+            </div>
+
+            <!-- 右側控制項：貨幣切換 & 顧問模式 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- 貨幣切換器 -->
+                <div class="bg-slate-100 p-0.5 rounded-lg flex items-center text-xs font-bold border border-slate-200">
+                    <button id="curr-MOP" onclick="setCurrency('MOP')" class="px-2 py-1 rounded-md bg-white text-orange-600 shadow-sm transition-all">MOP</button>
+                    <button id="curr-HKD" onclick="setCurrency('HKD')" class="px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition-all">HKD</button>
+                </div>
+
+                <!-- 顧問模式開關 -->
+                <button id="advisor-toggle-btn" onclick="toggleAdvisorMode()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200" title="開啟顧問引導話術與微調">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">顧問模式</span>
+                    <span id="advisor-badge" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 遊戲進度條 (開始後顯示) -->
+        <div id="progress-container" class="max-w-3xl mx-auto mt-2.5 hidden">
+            <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1 px-0.5">
+                <span id="step-label-1" class="text-orange-500">1. 角色設定</span>
+                <span id="step-label-2">2. 裝備盤點</span>
+                <span id="step-label-3">3. 突發挑戰</span>
+                <span id="step-label-4">4. 防護報告</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 25%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 顧問專屬提示橫幅 (當顧問模式開啟時) -->
+    <div id="advisor-banner" class="hidden bg-indigo-900 text-indigo-50 px-4 py-2 text-xs no-snapshot">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-indigo-500 text-white px-1.5 py-0.5 rounded font-bold text-[10px]">顧問視角已開啟</span>
+                <span id="advisor-tip-text">引導建議：先讓客戶自己點選，保持輕鬆好奇，不要急著推銷產品喔！</span>
+            </div>
+            <button onclick="openAdvisorSettingsModal()" class="underline text-amber-300 font-bold shrink-0">微調參數</button>
+        </div>
+    </div>
+
+    <!-- 主內容區域 -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 sm:py-8">
+
+        <!-- ==================== 畫面 0：歡迎首頁 ==================== -->
+        <section id="screen-welcome" class="animate-bounce-in text-center py-4 sm:py-8">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <!-- 裝飾光暈 -->
+                <div class="absolute -top-16 -right-16 w-48 h-48 bg-orange-200 rounded-full mix-blend-multiply filter blur-2xl opacity-60"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-blue-200 rounded-full mix-blend-multiply filter blur-2xl opacity-60"></div>
+
+                <div class="relative z-10">
+                    <!-- 浮動盾牌圖示 -->
+                    <div class="w-24 h-24 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-orange-400 via-amber-500 to-rose-500 p-1 shadow-xl animate-float">
+                        <div class="w-full h-full bg-white rounded-[20px] flex items-center justify-center">
+                            <span class="text-5xl">🛡️</span>
+                        </div>
+                    </div>
+
+                    <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-3">
+                        ✨ 2 分鐘趣味互動體驗 · 無壓力快篩
+                    </span>
+
+                    <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-3 tracking-tight leading-snug">
+                        人生盾牌大冒險<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-rose-500">你的未來防護罩檢測站</span>
+                    </h2>
+
+                    <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-7 leading-relaxed">
+                        人生就像一場大型 RPG 遊戲！面對未知的突發事件，你身上的「防禦裝備」夠不夠力？哪裡還有沒發現的「小空隙」？<br>
+                        <span class="font-bold text-slate-700">不講複雜條款，玩一局就知道你的防護罩有多厚！</span>
+                    </p>
+
+                    <!-- 四大關卡預覽 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-xl mx-auto mb-8 text-left">
+                        <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                            <div class="text-xl mb-1">🎭</div>
+                            <div class="font-bold text-xs text-slate-800">1. 角色設定</div>
+                            <div class="text-[11px] text-slate-500">認領現階段副本</div>
+                        </div>
+                        <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                            <div class="text-xl mb-1">🎒</div>
+                            <div class="font-bold text-xs text-slate-800">2. 裝備盤點</div>
+                            <div class="text-[11px] text-slate-500">清點現有防護盾</div>
+                        </div>
+                        <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                            <div class="text-xl mb-1">⚡</div>
+                            <div class="font-bold text-xs text-slate-800">3. 突發事件</div>
+                            <div class="text-[11px] text-slate-500">實測荷包抗壓度</div>
+                        </div>
+                        <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                            <div class="text-xl mb-1">📊</div>
+                            <div class="font-bold text-xs text-slate-800">4. 專屬雷達</div>
+                            <div class="text-[11px] text-slate-500">找出空隙與亮點</div>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="btn-primary text-white font-black text-base sm:text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-2 w-full sm:w-auto justify-center">
+                        <span>立即開啟冒險檢測</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第一關：角色設定（人生階段） ==================== -->
+        <section id="screen-stage1" class="hidden animate-bounce-in">
+            <div class="mb-5 text-center sm:text-left">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-500">STAGE 01 / 04</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">先選一個你現在的「人生副本角色」吧！</h2>
+                <p class="text-slate-500 text-sm mt-1">不同階段遇到的「大魔王」完全不同，選最貼近你現況的身份：</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6" id="role-cards-container">
+                <!-- 由 JS 動態渲染四個角色卡片 -->
+            </div>
+
+            <!-- 幽默點評氣泡框 -->
+            <div id="role-comment-box" class="hidden glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-orange-500 mb-6 bg-orange-50/50 transition-all">
+                <div class="flex items-start gap-3">
+                    <div class="text-2xl sm:text-3xl shrink-0" id="role-comment-emoji">😎</div>
+                    <div>
+                        <div class="font-bold text-sm text-orange-800 mb-1" id="role-comment-title">系統幽默點評：</div>
+                        <p class="text-slate-700 text-sm leading-relaxed" id="role-comment-text"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button id="btn-stage1-next" disabled onclick="goToStage(2)" class="btn-primary disabled:opacity-40 disabled:pointer-events-none text-white font-bold px-7 py-3.5 rounded-2xl inline-flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <span>確認角色，前往清點裝備</span>
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 第二關：裝備盤點（現有保障快篩） ==================== -->
+        <section id="screen-stage2" class="hidden animate-bounce-in">
+            <div class="mb-5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-orange-500">STAGE 02 / 04</span>
+                    <button onclick="goToStage(1)" class="text-xs font-bold text-slate-400 hover:text-slate-600 flex items-center gap-1">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 重選角色
+                    </button>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">打開你的「人生裝備背包」🎒</h2>
+                <p class="text-slate-500 text-sm mt-1">憑感覺點選你目前擁有的防護裝備等級（不確定就選「基礎」或「無」）：</p>
+            </div>
+
+            <!-- 裝備清單容器 -->
+            <div class="space-y-3.5 mb-7" id="equipments-container">
+                <!-- 由 JS 動態渲染 6 大人生防護裝備 -->
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                <div class="text-xs text-slate-500 font-medium text-center sm:text-left">
+                    💡 提示：政府福利或公司團體醫療也算「基礎」裝備喔！
+                </div>
+                <button onclick="startStage3Simulation()" class="btn-primary text-white font-bold px-7 py-3.5 rounded-2xl inline-flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <span>裝備好了！進入實戰測試</span>
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 第三關：人生突發事件卡（隨機情境模擬） ==================== -->
+        <section id="screen-stage3" class="hidden animate-bounce-in">
+            <div class="mb-5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">STAGE 03 / 04 · 實戰演練</span>
+                    <span id="event-counter-badge" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">事件 1 / 4</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">前方高能！人生突發事件來襲 ⚡</h2>
+                <p class="text-slate-500 text-sm mt-1">看看你剛才穿上的防護罩，能幫「荷包君」擋下多少衝擊？</p>
+            </div>
+
+            <!-- 荷包君血條狀態列 -->
+            <div class="glass-card rounded-2xl p-4 mb-5 border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl" id="wallet-emoji">🐷</span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-400">荷包君生命值 (HP)</div>
+                            <div class="font-black text-base text-slate-800" id="wallet-status-text">精神飽滿，準備迎戰！</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xl font-black text-emerald-600" id="wallet-hp-num">100</span>
+                        <span class="text-xs font-bold text-slate-400">/ 100</span>
+                    </div>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                    <div id="wallet-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-700" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- 突發事件卡片展示區 -->
+            <div id="event-card-box" class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-slate-100 relative overflow-hidden mb-6 transition-all">
+                <!-- 事件標題與情境 -->
+                <div class="flex items-center gap-3 mb-4">
+                    <div id="event-icon" class="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shrink-0 shadow-inner">🏥</div>
+                    <div>
+                        <span id="event-tag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">突發狀況</span>
+                        <h3 id="event-title" class="text-lg sm:text-xl font-black text-slate-800 mt-0.5">事件標題</h3>
+                    </div>
+                </div>
+
+                <p id="event-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-5 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    事件描述內容...
+                </p>
+
+                <!-- 預估開銷標籤 -->
+                <div class="flex items-center justify-between bg-rose-50/70 border border-rose-100 rounded-xl px-4 py-2.5 mb-5">
+                    <span class="text-xs font-bold text-rose-700">💸 預計衝擊金額：</span>
+                    <span id="event-cost" class="font-black text-rose-600 text-base sm:text-lg">MOP 120,000</span>
+                </div>
+
+                <!-- 互動按鈕：觸發防禦判定 (未判定前顯示) -->
+                <div id="event-action-area" class="text-center">
+                    <button onclick="triggerEventDefense()" class="w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 active:scale-98">
+                        <i data-lucide="shield" class="w-5 h-5 text-amber-400"></i>
+                        <span>啟動防護罩擋下這一擊！</span>
+                    </button>
+                </div>
+
+                <!-- 防禦結果反饋 (判定後顯示) -->
+                <div id="event-result-area" class="hidden animate-bounce-in">
+                    <div id="event-result-banner" class="rounded-2xl p-4 sm:p-5 border-2 mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="event-defense-badge" class="px-2.5 py-1 rounded-lg text-xs font-black">完美格擋！</span>
+                            <span id="event-hp-change" class="text-sm font-black">荷包君 -0 HP</span>
+                        </div>
+                        <p id="event-result-comment" class="text-sm font-medium leading-relaxed"></p>
+                    </div>
+
+                    <button id="btn-next-event" onclick="nextEvent()" class="btn-primary w-full py-3.5 rounded-2xl text-white font-bold text-base flex items-center justify-center gap-2">
+                        <span>繼續下一關挑戰</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第四關：專屬「人生防護罩雷達圖」與缺口診斷報告 ==================== -->
+        <section id="screen-stage4" class="hidden animate-bounce-in">
+            <!-- 報告頂部操作列 (截圖時隱藏) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 no-snapshot">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">STAGE 04 / 04 · 檢測完成</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-800">你的專屬「人生防護罩」體檢報告</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleSnapshotMode()" id="btn-snapshot" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold flex items-center gap-1.5 border border-indigo-200 transition-all">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <span>精簡截圖卡</span>
+                    </button>
+                    <button onclick="resetGame()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>重玩一次</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 截圖模式提示條 (僅在截圖模式顯示) -->
+            <div id="snapshot-exit-bar" class="hidden bg-slate-800 text-white px-4 py-2.5 rounded-2xl mb-4 flex items-center justify-between text-xs">
+                <span>📸 已切換為「乾淨分享卡模式」，請直接用手機螢幕截圖傳送給客戶！</span>
+                <button onclick="toggleSnapshotMode()" class="bg-white text-slate-900 px-2.5 py-1 rounded-lg font-bold">返回完整模式</button>
+            </div>
+
+            <!-- 主報告卡片 -->
+            <div class="glass-card rounded-3xl p-5 sm:p-8 mb-6 border border-slate-200/90 shadow-xl">
+                <!-- 角色稱號與總評分數 -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+                        <div id="report-role-icon" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-orange-400 to-amber-300 flex items-center justify-center text-3xl shadow-md">🦸</div>
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold mb-1">
+                                <span id="report-role-name">單身貴族</span> · 防護罩評級
+                            </div>
+                            <h3 id="report-rank-title" class="text-xl sm:text-2xl font-black text-slate-800">黃金潛力守護者</h3>
+                            <p id="report-rank-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">基礎防禦已建立，只需補齊關鍵一兩塊拼圖就完美了！</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 px-5 py-3 rounded-2xl border border-slate-100 text-center shrink-0">
+                        <div class="text-[11px] font-bold text-slate-400">防護罩完整度</div>
+                        <div class="text-3xl font-black text-orange-500"><span id="report-total-score">72</span><span class="text-sm text-slate-400">%</span></div>
+                    </div>
+                </div>
+
+                <!-- 五大維度雷達圖 + 數據條 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 py-6 items-center border-b border-slate-100">
+                    <!-- SVG 五邊形雷達圖 -->
+                    <div class="md:col-span-6 flex flex-col items-center">
+                        <div class="radar-container">
+                            <svg id="radar-svg" viewBox="0 0 320 300" class="w-full h-auto overflow-visible">
+                                <!-- 由 JS 動態繪製五角網格與數值多邊形 -->
+                            </svg>
+                        </div>
+                        <div class="flex items-center gap-4 text-[11px] font-bold text-slate-500 mt-1">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-500/80 inline-block"></span> 你目前的防護力</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-slate-400 inline-block"></span> 理想滿溢線</span>
+                        </div>
+                    </div>
+
+                    <!-- 五大維度進度列表 -->
+                    <div class="md:col-span-6 space-y-3" id="dimension-bars-container">
+                        <!-- 由 JS 動態生成 5 個維度條 -->
+                    </div>
+                </div>
+
+                <!-- 優勢亮點 vs 優先填補空隙 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6">
+                    <!-- 已擁有的優勢 -->
+                    <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm">💪</span>
+                            <h4 class="font-black text-emerald-900 text-base">你已擁有的防禦優勢</h4>
+                        </div>
+                        <ul id="report-strengths-list" class="space-y-2 text-sm text-emerald-800">
+                            <!-- JS 動態填入 -->
+                        </ul>
+                    </div>
+
+                    <!-- 最值得優先填補的 1-2 個空隙 -->
+                    <div class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm">🧩</span>
+                            <h4 class="font-black text-amber-900 text-base">最值得優先填補的空隙</h4>
+                        </div>
+                        <ul id="report-gaps-list" class="space-y-2.5 text-sm text-amber-900">
+                            <!-- JS 動態填入 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 顧問深度對談引導卡（帶出疑問） ==================== -->
+            <div class="glass-card rounded-3xl p-5 sm:p-7 border-2 border-indigo-100 bg-gradient-to-br from-indigo-50/60 via-white to-purple-50/60 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
+                            <i data-lucide="message-circle-question" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-slate-800 text-base sm:text-lg">接下來可以一起聊聊的 3 個小問題</h3>
+                            <p class="text-xs text-slate-500">沒有標準答案，選一個你最在意的話題開始吧！</p>
+                        </div>
+                    </div>
+                    <button onclick="copyDiscussionQuestions()" class="no-snapshot px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 text-xs font-bold flex items-center gap-1 shadow-sm transition-all">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>複製問題</span>
+                    </button>
+                </div>
+
+                <!-- 3 張客製化討論問題卡 -->
+                <div id="discussion-cards-container" class="space-y-3">
+                    <!-- 由 JS 動態生成 3 個客製化討論問題 -->
+                </div>
+            </div>
+
+            <!-- 底部行動按鈕 (截圖時隱藏) -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pb-8 no-snapshot">
+                <button onclick="goToStage(2)" class="px-6 py-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 flex items-center justify-center gap-2 shadow-sm">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span>調整裝備再測一次</span>
+                </button>
+                <button onclick="toggleSnapshotMode()" class="btn-primary px-7 py-3.5 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>生成專屬檢測摘要卡</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 自訂提示訊息 Toast / Modal ==================== -->
+    <div id="custom-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2 transition-all">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">已複製到剪貼簿！</span>
+    </div>
+
+    <!-- 顧問參數微調 Modal -->
+    <div id="advisor-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-bounce-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-black text-lg text-slate-800 flex items-center gap-2">
+                    <i data-lucide="settings-2" class="w-5 h-5 text-indigo-600"></i>
+                    <span>顧問專屬微調設定</span>
+                </h3>
+                <button onclick="closeAdvisorSettingsModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">目標客戶稱呼（顯示於報告卡）</label>
+                    <input type="text" id="input-client-name" placeholder="例如：陳先生 / Rachel / 貴賓" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">情境開銷倍率（模擬通脹或高端醫療需求）</label>
+                    <select id="select-cost-multiplier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 bg-white">
+                        <option value="1">標準港澳私家/生活水平 (1.0x)</option>
+                        <option value="1.5">高端醫療/優質退休目標 (1.5x)</option>
+                        <option value="0.8">精簡務實生活水平 (0.8x)</option>
+                    </select>
+                </div>
+
+                <div class="bg-indigo-50 p-3.5 rounded-xl text-xs text-indigo-800 leading-relaxed">
+                    💡 <strong>顧問小貼士：</strong>開啟顧問模式後，每張對談引導卡下方會顯示「破冰切入點提示」，方便您自然引導話題。
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="saveAdvisorSettings()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">套用設定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 遊戲核心邏輯 -->
+    <script>
+        // ==================== 1. 遊戲全局狀態與配置資料 ====================
+        const state = {
+            currency: 'MOP', // 'MOP' 或 'HKD'
+            advisorMode: false,
+            clientName: '',
+            costMultiplier: 1,
+            currentStage: 0,
+            selectedRole: null,
+            // 裝備等級: 0 = 無, 1 = 基礎, 2 = 充足
+            equipments: {
+                medical: 1,    // 醫療基礎盾
+                ci: 0,         // 危疾大補血
+                life: 0,       // 人壽守護劍
+                accident: 1,   // 意外防護衣
+                retire: 1,     // 退休黃金甲/央積金
+                savings: 1     // 儲蓄聚寶盆
+            },
+            // 第三關模擬狀態
+            events: [],
+            currentEventIdx: 0,
+            walletHp: 100,
+            eventHistory: [],
+            snapshotMode: false
+        };
+
+        // 角色資料設定
+        const ROLES = [
+            {
+                id: 'single',
+                name: '單身貴族',
+                subtitle: '一人吃飽全家不餓，自由無價',
+                emoji: '😎',
+                badgeColor: 'bg-blue-100 text-blue-700',
+                commentTitle: '系統點評：自由度 MAX 的黃金單身期！',
+                comment: '現在賺的每一分錢都是自己的！但正因為「一人身兼隊長與隊員」，最怕生病或意外時手停口停，只要守住自己，就是最強戰力！',
+                advisorTip: '單身族最怕「拖累父母」或「沒錢繼續玩」，切入點放在【危疾收入補償】與【自動存錢系統】。',
+                // 該角色對五大維度的理想權重需求 (滿分100)
+                weights: { medical: 1.0, ci: 1.0, life: 0.5, retire: 0.9, savings: 1.0 }
+            },
+            {
+                id: 'couple',
+                name: '二人世界',
+                subtitle: '甜蜜拍拖 / 新婚築巢中',
+                emoji: '💑',
+                badgeColor: 'bg-rose-100 text-rose-700',
+                commentTitle: '系統點評：雙人組隊模式啟動！',
+                comment: '兩個人一起打怪升級超浪漫，但供樓、旅行、未來計劃樣樣都是甜蜜的責任。互相成為對方的後盾，感情才不會被突發帳單考驗喔！',
+                advisorTip: '二人世界適合聊【共同目標（置業/生育）】與【互相保障】，讓對方知道「有我在，不用怕」。',
+                weights: { medical: 1.0, ci: 1.0, life: 0.85, retire: 1.0, savings: 1.0 }
+            },
+            {
+                id: 'sandwich',
+                name: '夾心三明治',
+                subtitle: '上有高堂下有神獸，全家支柱',
+                emoji: '🥪',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                commentTitle: '系統點評：全宇宙最硬核的超級英雄！',
+                comment: '每天睜開眼就是奶粉錢、補習費、供樓和父母體檢費！你就是全家的提款機兼保護傘——別人可以請假，唯獨你不能輕易倒下！',
+                advisorTip: '三明治族責任最大，最擔心「萬一我有事，屋企點算」，重點檢視【人壽守護劍】與【高端醫療/危疾】。',
+                weights: { medical: 1.1, ci: 1.15, life: 1.25, retire: 0.95, savings: 1.0 }
+            },
+            {
+                id: 'preretire',
+                name: '黃金退休預備役',
+                subtitle: '半生奮鬥，準備享受人生下半場',
+                emoji: '🏖️',
+                badgeColor: 'bg-emerald-100 text-emerald-700',
+                commentTitle: '系統點評：即將解鎖「天天都是星期六」成就！',
+                comment: '辛苦打拼了大半輩子，現在最怕兩件事：一是醫療通脹吃掉老本，二是活得太長壽卻發現退休金不夠環遊世界！',
+                advisorTip: '準退休族最在乎【本金安全】、【穩定現金流】與【私家醫療保障】，避免晚年動用養老本看病。',
+                weights: { medical: 1.15, ci: 1.0, life: 0.7, retire: 1.25, savings: 1.1 }
+            }
+        ];
+
+        // 6 大人生防護裝備
+        const EQUIPMENTS = [
+            {
+                id: 'medical',
+                name: '醫療基礎盾',
+                emoji: '🏥',
+                tagline: '住院手術實報實銷，不用排長龍',
+                levels: [
+                    { val: 0, label: '無 / 靠公立', desc: '全靠山頂/鏡湖基本或排期' },
+                    { val: 1, label: '基礎配備', desc: '公司醫保或基本大房計劃' },
+                    { val: 2, label: '充足升級', desc: '半私家/私家房，全數賠償級別' }
+                ]
+            },
+            {
+                id: 'ci',
+                name: '危疾大補血',
+                emoji: '💊',
+                tagline: '大病一筆過現金，安心休養免憂柴米',
+                levels: [
+                    { val: 0, label: '尚未配備', desc: '生病只能動用自己存款' },
+                    { val: 1, label: '基礎補血', desc: '約 1 年生活費額度' },
+                    { val: 2, label: '充足滿血', desc: '2-3 年以上年薪 + 多重保障' }
+                ]
+            },
+            {
+                id: 'life',
+                name: '人壽守護劍',
+                emoji: '🗡️',
+                tagline: '留愛不留債，替你繼續照顧家人',
+                levels: [
+                    { val: 0, label: '暫時沒有', desc: '未有特別為家人預留身故保障' },
+                    { val: 1, label: '基礎守護', desc: '足夠處理基本開支或部分按揭' },
+                    { val: 2, label: '充足堡壘', desc: '覆蓋供樓負債及家人未來多年生活' }
+                ]
+            },
+            {
+                id: 'accident',
+                name: '意外防護衣',
+                emoji: '🦺',
+                tagline: '跌打骨科、運動扭傷、日常小意外',
+                levels: [
+                    { val: 0, label: '裸奔狀態', desc: '跌傷睇跌打/物理治療全自費' },
+                    { val: 1, label: '基礎防護', desc: '信用卡附送或基本意外門診' },
+                    { val: 2, label: '全方位護甲', desc: '高額意外醫療 + 傷殘收入保障' }
+                ]
+            },
+            {
+                id: 'retire',
+                name: '退休黃金甲 / 央積金',
+                emoji: '👑',
+                tagline: '打造未來被動收入，退休依然有糧出',
+                levels: [
+                    { val: 0, label: '佛系隨緣', desc: '暫時沒特別規劃退休現金流' },
+                    { val: 1, label: '基礎累積', desc: '僅靠澳門央積金 / 公司公積金' },
+                    { val: 2, label: '黃金被動流', desc: '央積金 + 個人年金/派息儲蓄計劃' }
+                ]
+            },
+            {
+                id: 'savings',
+                name: '儲蓄聚寶盆',
+                emoji: '💰',
+                tagline: '隨時可動用的緊急預備金與夢想基金',
+                levels: [
+                    { val: 0, label: '月光光心慌慌', desc: '流動現金少於 2 個月開支' },
+                    { val: 1, label: '小有積蓄', desc: '存有約 3-6 個月生活預備金' },
+                    { val: 2, label: '糧草充足', desc: '6 個月以上備用金 + 穩健增值資產' }
+                ]
+            }
+        ];
+
+        // 突發事件劇本庫
+        const EVENT_TEMPLATES = [
+            {
+                id: 'private_hospital',
+                tag: '健康突襲',
+                icon: '🏥',
+                title: '突然要「住酒店」——不過是私家醫院一週！',
+                desc: '週末突然急性盲腸炎加發炎，公立急症室大排長龍痛到標眼水，決定直接入私家醫院做微創手術兼住半私家房休養 5 日。',
+                baseCost: 95000,
+                primaryEquip: 'medical',
+                secondaryEquip: 'savings',
+                evaluate: (eq, costStr) => {
+                    if (eq.medical === 2) {
+                        return {
+                            status: 'perfect',
+                            badge: '🛡️ 完美格擋！',
+                            hpLoss: 0,
+                            comment: `太爽啦！你的「充足級醫療基礎盾」直接幫你找數 ${costStr}，仲有專人跟進理賠，荷包君毫髮無損，安心享受酒店級護理！`
+                        };
+                    } else if (eq.medical === 1) {
+                        return {
+                            status: 'partial',
+                            badge: '⚡ 擋下一半！',
+                            hpLoss: 15,
+                            comment: `公司醫保/基本醫療盾幫你擋咗一半左右，但手術費同病房差額仲要自己貼幾萬蚊，荷包君輕微擦傷（-15 HP），睇嚟醫療盾有升級空間喔！`
+                        };
+                    } else {
+                        return {
+                            status: 'hit',
+                            badge: '💥 暴擊破防！',
+                            hpLoss: 35,
+                            comment: `哎呀！因為冇私人醫療盾，成張 ${costStr} 帳單要由荷包君硬食！如果唔想肉痛就只能忍痛去排長龍啦（-35 HP）。`
+                        };
+                    }
+                }
+            },
+            {
+                id: 'unpaid_leave',
+                tag: '職場風浪',
+                icon: '📉',
+                title: '老闆話要「架構重組」——被迫放無薪假 4 個月！',
+                desc: '大環境吹冷風，公司突然縮減開支，你要進入 4 個月「空窗期」重新搵工，但每個月供樓、交租、食飯同水電煤依然準時報到。',
+                baseCost: 80000,
+                primaryEquip: 'savings',
+                secondaryEquip: 'retire',
+                evaluate: (eq, costStr) => {
+                    if (eq.savings === 2) {
+                        return {
+                            status: 'perfect',
+                            badge: '💰 糧草充足！',
+                            hpLoss: 0,
+                            comment: `完全唔慌！你平時養肥嘅「儲蓄聚寶盆」夠你舒舒服服頂半年以上，仲可以趁呢 4 個月進修去個短途旅行，荷包君表示：小意思！`
+                        };
+                    } else if (eq.savings === 1) {
+                        return {
+                            status: 'partial',
+                            badge: '😅 勉強頂住！',
+                            hpLoss: 15,
+                            comment: `好彩仲有幾個月緊急預備金頂住檔，不過眼見戶口數字逐個月跌，食飯都唔敢叫多碟菜，荷包君有啲緊張（-15 HP）！`
+                        };
+                    } else {
+                        return {
+                            status: 'hit',
+                            badge: '🚨 警報大作！',
+                            hpLoss: 30,
+                            comment: `月光族最怕遇到空窗期！手停口停之下要周圍撲水交租供樓，荷包君直接重傷（-30 HP），急需建立「儲蓄聚寶盆」！`
+                        };
+                    }
+                }
+            },
+            {
+                id: 'major_recovery',
+                tag: '人生考驗',
+                icon: '🩺',
+                title: '身體發出紅牌警告——需要停工休養 1 年！',
+                desc: '體檢意外發現早期嚴重都市病，雖然及早發現治癒率極高，但醫生強烈建議停工 1 年專心治療同調理，期間完全冇人工收入。',
+                baseCost: 280000,
+                primaryEquip: 'ci',
+                secondaryEquip: 'life',
+                evaluate: (eq, costStr) => {
+                    if (eq.ci === 2) {
+                        return {
+                            status: 'perfect',
+                            badge: '💊 滿血復活！',
+                            hpLoss: 0,
+                            comment: `「危疾大補血」即時發威！一筆過賠出過百萬現金，唔單止夠晒生活費同營養品，仲可以安心休養唔使急住返工捱世界！`
+                        };
+                    } else if (eq.ci === 1) {
+                        return {
+                            status: 'partial',
+                            badge: '🛡️ 撐過前期！',
+                            hpLoss: 15,
+                            comment: `基礎危疾保幫你頂住咗頭半年開支，但下半年開始要動用老本同家人儲蓄，荷包君有啲吃力（-15 HP），補血包可以再加厚啲！`
+                        };
+                    } else {
+                        return {
+                            status: 'hit',
+                            badge: '💔 荷包大出血！',
+                            hpLoss: 35,
+                            comment: `醫療保只賠住院費，唔賠你停工期間嘅生活費同營養費！冇「危疾大補血」，1 年冇收入直接燒乾積蓄（-35 HP）！`
+                        };
+                    }
+                }
+            },
+            {
+                id: 'inflation_retire',
+                tag: '未來時光機',
+                icon: '✈️',
+                title: '65歲想環遊世界，卻發現一碗雲吞麵賣 $120！',
+                desc: '時光飛逝來到退休之年，你終於有時間周圍飛，點知通脹令物價翻倍，單靠政府養老金同基本央積金，只夠維持「基本生存」而唔係「精彩生活」。',
+                baseCost: 180000,
+                primaryEquip: 'retire',
+                secondaryEquip: 'savings',
+                evaluate: (eq, costStr) => {
+                    if (eq.retire === 2) {
+                        return {
+                            status: 'perfect',
+                            badge: '👑 財務自由！',
+                            hpLoss: 0,
+                            comment: `你的「退休黃金甲」源源不絕製造被動現金流！每個月自動有糧出，頭等艙定郵輪任你揀，荷包君笑到見牙唔見眼！`
+                        };
+                    } else if (eq.retire === 1) {
+                        return {
+                            status: 'partial',
+                            badge: '☕ 精打細算！',
+                            hpLoss: 15,
+                            comment: `有央積金同基本儲蓄，飲茶行公園絕對夠用；但想每年去兩次歐洲旅行？荷包君話要睇住使（-15 HP），提早加碼被動收入會更鬆動！`
+                        };
+                    } else {
+                        return {
+                            status: 'hit',
+                            badge: '😰 退而不休！',
+                            hpLoss: 25,
+                            comment: `如果唔提早打造「退休黃金甲」，65歲之後可能仲要繼續打工賺生活費！荷包君表示好想提早退休啊（-25 HP）！`
+                        };
+                    }
+                }
+            }
+        ];
+
+        // ==================== 2. 初始化與工具函式 ====================
+        window.onload = function() {
+            lucide.createIcons();
+            renderRoleCards();
+            renderEquipments();
+        };
+
+        // 格式化貨幣顯示
+        function formatMoney(amount) {
+            const finalAmount = Math.round(amount * state.costMultiplier);
+            return `${state.currency} ${finalAmount.toLocaleString('en-US')}`;
+        }
+
+        // 切換貨幣
+        function setCurrency(curr) {
+            state.currency = curr;
+            const btnMop = document.getElementById('curr-MOP');
+            const btnHkd = document.getElementById('curr-HKD');
+            if (curr === 'MOP') {
+                btnMop.className = 'px-2 py-1 rounded-md bg-white text-orange-600 shadow-sm transition-all';
+                btnHkd.className = 'px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition-all';
+            } else {
+                btnHkd.className = 'px-2 py-1 rounded-md bg-white text-orange-600 shadow-sm transition-all';
+                btnMop.className = 'px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition-all';
+            }
+            // 若在第三關，即時更新目前事件金額顯示
+            if (state.currentStage === 3 && state.events[state.currentEventIdx]) {
+                const ev = state.events[state.currentEventIdx];
+                document.getElementById('event-cost').innerText = formatMoney(ev.baseCost);
+            }
+            showToast(`已切換顯示單位為 ${curr}`);
+        }
+
+        // 切換顧問模式
+        function toggleAdvisorMode() {
+            state.advisorMode = !state.advisorMode;
+            const btn = document.getElementById('advisor-toggle-btn');
+            const badge = document.getElementById('advisor-badge');
+            const banner = document.getElementById('advisor-banner');
+
+            if (state.advisorMode) {
+                btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                badge.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
+                banner.classList.remove('hidden');
+                updateAdvisorBannerTip();
+                showToast('已開啟顧問引導模式 ✨');
+            } else {
+                btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+                badge.className = 'w-2 h-2 rounded-full bg-slate-400';
+                banner.classList.add('hidden');
+                showToast('已切換回純淨客戶視角');
+            }
+
+            // 如果在第四關，重新渲染對談引導卡以顯示/隱藏話術提示
+            if (state.currentStage === 4) {
+                generateReport();
+            }
+        }
+
+        function updateAdvisorBannerTip() {
+            const tipEl = document.getElementById('advisor-tip-text');
+            if (state.selectedRole && state.currentStage >= 1) {
+                tipEl.innerText = `【${state.selectedRole.name}】${state.selectedRole.advisorTip}`;
+            } else {
+                tipEl.innerText = '引導建議：邀請客戶親自點擊螢幕選擇，營造輕鬆遊戲氛圍，從結果自然帶出問題！';
+            }
+        }
+
+        function openAdvisorSettingsModal() {
+            document.getElementById('input-client-name').value = state.clientName;
+            document.getElementById('select-cost-multiplier').value = state.costMultiplier.toString();
+            document.getElementById('advisor-modal').classList.remove('hidden');
+        }
+
+        function closeAdvisorSettingsModal() {
+            document.getElementById('advisor-modal').classList.add('hidden');
+        }
+
+        function saveAdvisorSettings() {
+            state.clientName = document.getElementById('input-client-name').value.trim();
+            state.costMultiplier = parseFloat(document.getElementById('select-cost-multiplier').value) || 1;
+            closeAdvisorSettingsModal();
+            if (state.currentStage === 4) generateReport();
+            if (state.currentStage === 3 && state.events[state.currentEventIdx]) {
+                document.getElementById('event-cost').innerText = formatMoney(state.events[state.currentEventIdx].baseCost);
+            }
+            showToast('顧問設定已更新！');
+        }
+
+        // Toast 提示框
+        function showToast(msg) {
+            const toast = document.getElementById('custom-toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2400);
+        }
+
+        // ==================== 3. 畫面切換與進度控制 ====================
+        function startGame() {
+            goToStage(1);
+        }
+
+        function goToStage(stageNum) {
+            state.currentStage = stageNum;
+            // 隱藏所有畫面
+            ['screen-welcome', 'screen-stage1', 'screen-stage2', 'screen-stage3', 'screen-stage4'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            // 顯示目標畫面
+            const targetId = stageNum === 0 ? 'screen-welcome' : `screen-stage${stageNum}`;
+            const targetEl = document.getElementById(targetId);
+            targetEl.classList.remove('hidden');
+            // 重新觸發進入動畫
+            targetEl.classList.remove('animate-bounce-in');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('animate-bounce-in');
+
+            // 更新頂部進度條
+            const progressContainer = document.getElementById('progress-container');
+            if (stageNum === 0) {
+                progressContainer.classList.add('hidden');
+            } else {
+                progressContainer.classList.remove('hidden');
+                document.getElementById('progress-bar').style.width = `${stageNum * 25}%`;
+                for (let i = 1; i <= 4; i++) {
+                    const lbl = document.getElementById(`step-label-${i}`);
+                    if (i <= stageNum) {
+                        lbl.classList.add('text-orange-500');
+                    } else {
+                        lbl.classList.remove('text-orange-500');
+                    }
+                }
+            }
+
+            updateAdvisorBannerTip();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function resetGame() {
+            state.selectedRole = null;
+            state.equipments = { medical: 1, ci: 0, life: 0, accident: 1, retire: 1, savings: 1 };
+            state.snapshotMode = false;
+            document.body.classList.remove('snapshot-mode');
+            document.getElementById('snapshot-exit-bar').classList.add('hidden');
+            
+            // 重置第一關 UI
+            renderRoleCards();
+            document.getElementById('role-comment-box').classList.add('hidden');
+            document.getElementById('btn-stage1-next').disabled = true;
+            
+            // 重置第二關 UI
+            renderEquipments();
+            
+            goToStage(0);
+            showToast('遊戲已重置，準備好迎接下一位玩家！');
+        }
+
+        function resetGameConfirm() {
+            if (state.currentStage > 0) {
+                resetGame();
+            }
+        }
+
+        // ==================== 4. 第一關：角色設定邏輯 ====================
+        function renderRoleCards() {
+            const container = document.getElementById('role-cards-container');
+            container.innerHTML = ROLES.map(role => {
+                const isSelected = state.selectedRole && state.selectedRole.id === role.id;
+                return `
+                    <div onclick="selectRole('${role.id}')" 
+                         class="cursor-pointer rounded-3xl p-5 transition-all border-2 flex items-center gap-4 relative overflow-hidden
+                         ${isSelected 
+                            ? 'bg-white border-orange-500 shadow-lg ring-4 ring-orange-500/15 scale-[1.01]' 
+                            : 'glass-card border-transparent hover:border-orange-200 hover:bg-white'}">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center text-4xl shrink-0 shadow-inner">
+                            ${role.emoji}
+                        </div>
+                        <div class="flex-1">
+                            <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${role.badgeColor} mb-1">
+                                人生階段
+                            </span>
+                            <h3 class="font-black text-lg text-slate-800">${role.name}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${role.subtitle}</p>
+                        </div>
+                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0
+                            ${isSelected ? 'border-orange-500 bg-orange-500 text-white' : 'border-slate-200'}">
+                            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectRole(roleId) {
+            const role = ROLES.find(r => r.id === roleId);
+            if (!role) return;
+            state.selectedRole = role;
+            renderRoleCards();
+
+            // 顯示幽默點評框
+            const commentBox = document.getElementById('role-comment-box');
+            document.getElementById('role-comment-emoji').innerText = role.emoji;
+            document.getElementById('role-comment-title').innerText = role.commentTitle;
+            document.getElementById('role-comment-text').innerText = role.comment;
+            commentBox.classList.remove('hidden');
+            commentBox.classList.remove('animate-bounce-in');
+            void commentBox.offsetWidth;
+            commentBox.classList.add('animate-bounce-in');
+
+            // 啟用下一步按鈕
+            document.getElementById('btn-stage1-next').disabled = false;
+            updateAdvisorBannerTip();
+        }
+
+        // ==================== 5. 第二關：裝備盤點邏輯 ====================
+        function renderEquipments() {
+            const container = document.getElementById('equipments-container');
+            container.innerHTML = EQUIPMENTS.map(eq => {
+                const currentVal = state.equipments[eq.id];
+                return `
+                    <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-100">
+                        <div class="flex items-start sm:items-center justify-between gap-3 mb-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200/60 flex items-center justify-center text-2xl shrink-0">
+                                    ${eq.emoji}
+                                </div>
+                                <div>
+                                    <h3 class="font-black text-base sm:text-lg text-slate-800">${eq.name}</h3>
+                                    <p class="text-xs text-slate-500">${eq.tagline}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 三段式等級選擇器 -->
+                        <div class="grid grid-cols-3 gap-2 bg-slate-100/80 p-1.5 rounded-xl">
+                            ${eq.levels.map(lvl => {
+                                const active = currentVal === lvl.val;
+                                let activeStyle = '';
+                                if (active) {
+                                    if (lvl.val === 0) activeStyle = 'bg-white text-slate-700 shadow-sm ring-1 ring-slate-200';
+                                    if (lvl.val === 1) activeStyle = 'bg-amber-500 text-white shadow-md';
+                                    if (lvl.val === 2) activeStyle = 'bg-emerald-500 text-white shadow-md';
+                                } else {
+                                    activeStyle = 'text-slate-500 hover:text-slate-800 hover:bg-white/50';
+                                }
+                                return `
+                                    <button type="button" onclick="setEquipmentLevel('${eq.id}', ${lvl.val})"
+                                            class="py-2 px-2 rounded-lg text-center transition-all flex flex-col items-center justify-center ${activeStyle}">
+                                        <span class="font-black text-xs sm:text-sm">${lvl.label}</span>
+                                        <span class="text-[10px] mt-0.5 leading-tight opacity-85 hidden sm:block">${lvl.desc}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        <!-- 手機版顯示當前選中等級的詳細說明 -->
+                        <div class="sm:hidden text-[11px] text-slate-500 mt-2 pl-1">
+                            狀態說明：<span class="font-bold text-slate-700">${eq.levels[currentVal].desc}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setEquipmentLevel(eqId, val) {
+            state.equipments[eqId] = val;
+            renderEquipments();
+        }
+
+        // ==================== 6. 第三關：突發事件模擬邏輯 ====================
+        function startStage3Simulation() {
+            // 複製並稍微根據角色排序事件（讓最相關的先出現，增加代入感）
+            state.events = [...EVENT_TEMPLATES];
+            if (state.selectedRole && state.selectedRole.id === 'preretire') {
+                // 準退休族把退休通脹事件提前
+                const retireEv = state.events.splice(3, 1)[0];
+                state.events.unshift(retireEv);
+            }
+            
+            state.currentEventIdx = 0;
+            state.walletHp = 100;
+            state.eventHistory = [];
+            
+            updateWalletUI(100, false);
+            loadCurrentEvent();
+            goToStage(3);
+        }
+
+        function loadCurrentEvent() {
+            const ev = state.events[state.currentEventIdx];
+            document.getElementById('event-counter-badge').innerText = `事件 ${state.currentEventIdx + 1} / ${state.events.length}`;
+            document.getElementById('event-icon').innerText = ev.icon;
+            document.getElementById('event-tag').innerText = ev.tag;
+            document.getElementById('event-title').innerText = ev.title;
+            document.getElementById('event-desc').innerText = ev.desc;
+            document.getElementById('event-cost').innerText = formatMoney(ev.baseCost);
+
+            // 重置操作區與結果區
+            document.getElementById('event-action-area').classList.remove('hidden');
+            document.getElementById('event-result-area').classList.add('hidden');
+            
+            // 更新按鈕文字
+            const nextBtn = document.getElementById('btn-next-event');
+            if (state.currentEventIdx === state.events.length - 1) {
+                nextBtn.innerHTML = `<span>完成挑戰！查看我的防護罩雷達圖</span><i data-lucide="sparkles" class="w-5 h-5"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>繼續下一關挑戰</span><i data-lucide="arrow-right" class="w-5 h-5"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        function triggerEventDefense() {
+            const ev = state.events[state.currentEventIdx];
+            const costStr = formatMoney(ev.baseCost);
+            const outcome = ev.evaluate(state.equipments, costStr);
+
+            // 記錄歷史
+            state.eventHistory.push({ event: ev, outcome });
+
+            // 扣除血量
+            state.walletHp = Math.max(10, state.walletHp - outcome.hpLoss);
+            updateWalletUI(state.walletHp, outcome.hpLoss > 0);
+
+            // 渲染結果樣式
+            const banner = document.getElementById('event-result-banner');
+            const badge = document.getElementById('event-defense-badge');
+            const hpChange = document.getElementById('event-hp-change');
+            const comment = document.getElementById('event-result-comment');
+
+            if (outcome.status === 'perfect') {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border-2 mb-4 bg-emerald-50 border-emerald-300 text-emerald-900';
+                badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-500 text-white';
+                hpChange.className = 'text-sm font-black text-emerald-600';
+                hpChange.innerText = '荷包君 0 損傷 ✨';
+            } else if (outcome.status === 'partial') {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border-2 mb-4 bg-amber-50 border-amber-300 text-amber-900';
+                badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black bg-amber-500 text-white';
+                hpChange.className = 'text-sm font-black text-amber-600';
+                hpChange.innerText = `荷包君 -${outcome.hpLoss} HP`;
+            } else {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border-2 mb-4 bg-rose-50 border-rose-300 text-rose-900';
+                badge.className = 'px-2.5 py-1 rounded-lg text-xs font-black bg-rose-500 text-white';
+                hpChange.className = 'text-sm font-black text-rose-600';
+                hpChange.innerText = `荷包君 -${outcome.hpLoss} HP`;
+                
+                // 卡片震動效果
+                const card = document.getElementById('event-card-box');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+            }
+
+            badge.innerText = outcome.badge;
+            comment.innerText = outcome.comment;
+
+            document.getElementById('event-action-area').classList.add('hidden');
+            document.getElementById('event-result-area').classList.remove('hidden');
+        }
+
+        function updateWalletUI(hp, isDamaged) {
+            const bar = document.getElementById('wallet-hp-bar');
+            const num = document.getElementById('wallet-hp-num');
+            const emoji = document.getElementById('wallet-emoji');
+            const statusText = document.getElementById('wallet-status-text');
+
+            bar.style.width = `${hp}%`;
+            num.innerText = hp;
+
+            if (hp >= 80) {
+                bar.className = 'h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-700';
+                num.className = 'text-xl font-black text-emerald-600';
+                emoji.innerText = '🐷';
+                statusText.innerText = '荷包君肥肥白白，底氣十足！';
+            } else if (hp >= 50) {
+                bar.className = 'h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-700';
+                num.className = 'text-xl font-black text-amber-600';
+                emoji.innerText = '😅';
+                statusText.innerText = '荷包君有啲肉痛，防禦仲有空隙喔！';
+            } else {
+                bar.className = 'h-full bg-gradient-to-r from-rose-500 to-red-600 rounded-full transition-all duration-700';
+                num.className = 'text-xl font-black text-rose-600';
+                emoji.innerText = '🩹';
+                statusText.innerText = '荷包君急需呼叫「防護罩增援」！';
+            }
+        }
+
+        function nextEvent() {
+            if (state.currentEventIdx < state.events.length - 1) {
+                state.currentEventIdx++;
+                loadCurrentEvent();
+            } else {
+                generateReport();
+                goToStage(4);
+            }
+        }
+
+        // ==================== 7. 第四關：雷達圖與缺口報告生成 ====================
+        function calculateDimensions() {
+            const eq = state.equipments;
+            const role = state.selectedRole || ROLES[0];
+            const w = role.weights;
+
+            // 計算五大維度分數 (0 - 100)
+            // 基礎分20，每個等級加分，再根據角色需求權重微調（需求越高的角色，同樣裝備下顯示的飽和度越真實）
+            const calc = (baseScore, weight) => {
+                const adjusted = Math.round(baseScore / weight);
+                return Math.min(100, Math.max(15, adjusted));
+            };
+
+            const dims = [
+                {
+                    id: 'medical',
+                    label: '醫療保障',
+                    shortLabel: '醫療',
+                    score: calc(eq.medical === 2 ? 98 : eq.medical === 1 ? 62 : 25, w.medical),
+                    equipName: '醫療基礎盾 + 意外防護衣',
+                    strengthDesc: '擁有不錯的醫療底氣，面對住院手術不用太擔心排長龍。',
+                    gapDesc: '若遇到私家醫院手術或長期專科門診，現有額度可能出現自付差額。',
+                    question: '如果將現有的醫療裝備升級到「私家/半私家房全數賠償」級別，你最看重免排隊定係無需自己貼錢？',
+                    advisorHook: '切入「醫療通脹」與「自負額墊底費」概念，保費通常比想像中親民。'
+                },
+                {
+                    id: 'ci',
+                    label: '重疾防禦',
+                    shortLabel: '重疾',
+                    score: calc(eq.ci === 2 ? 98 : eq.ci === 1 ? 58 : 20, w.ci),
+                    equipName: '危疾大補血',
+                    strengthDesc: '已為自己準備好一筆大病應急現金，萬一需要停工休養也能從容面對。',
+                    gapDesc: '萬一不幸患病需要停工 1-2 年休養，手停口停期間的生活費與營養費仍有缺口。',
+                    question: '假設醫生建議停工休養一年，你希望戶口裡至少有多少現金，才能讓你完全不操心屋企開支？',
+                    advisorHook: '區分「醫療實報實銷」與「危疾一筆過收入補償」的分別。'
+                },
+                {
+                    id: 'life',
+                    label: '家庭責任',
+                    shortLabel: '人壽',
+                    score: calc(eq.life === 2 ? 98 : eq.life === 1 ? 60 : (role.id === 'single' ? 50 : 20), w.life),
+                    equipName: '人壽守護劍',
+                    strengthDesc: '對家人有高度責任感，已提前築起愛與責任的防護牆。',
+                    gapDesc: role.id === 'single' 
+                        ? '目前單身責任較輕，但可考慮預留一筆心意金照顧父母晚年。' 
+                        : '作為家庭重要支柱，若缺少人壽守護劍，供樓及家人未來生活將直接承受壓力。',
+                    question: '如果把對家人的照顧換算成一份「愛心備用金」，你覺得要覆蓋未來幾年的家庭開支才最安心？',
+                    advisorHook: '用「留愛不留債」或「父母孝順金」切入，避免沉重字眼。'
+                },
+                {
+                    id: 'retire',
+                    label: '退休儲備',
+                    shortLabel: '退休',
+                    score: calc(eq.retire === 2 ? 96 : eq.retire === 1 ? 55 : 22, w.retire),
+                    equipName: '退休黃金甲 / 央積金',
+                    strengthDesc: '已經開始為未來的自己存下被動收入種子，時間複利正在幫你打工！',
+                    gapDesc: '單靠澳門央積金或基本公積金，未來面對通脹時，距離「理想退休生活」還有一段距離。',
+                    question: '關於「退休黃金甲」，除了基本的央積金之外，你理想中的退休生活每個月需要多少零用錢才夠嘆？',
+                    advisorHook: '現場幫客戶簡單估算「理想退休月費 - 央積金 = 每月被動收入缺口」。'
+                },
+                {
+                    id: 'savings',
+                    label: '緊急預備金',
+                    shortLabel: '儲蓄',
+                    score: calc(eq.savings === 2 ? 96 : eq.savings === 1 ? 65 : 25, w.savings),
+                    equipName: '儲蓄聚寶盆',
+                    strengthDesc: '現金流管理穩健，手頭有充足糧草應對突發的職場或生活變化。',
+                    gapDesc: '流動備用金偏緊，若遇到無薪假或突發大額開支，容易打亂原本的生活節奏。',
+                    question: '如果每個月幫自己設一個「無痛自動存錢小目標」，你覺得存到幾多個月的備用金會最有安全感？',
+                    advisorHook: '建議先建立 3-6 個月緊急預備金，再把多餘資金轉入中長線增值工具抗通脹。'
+                }
+            ];
+
+            return dims;
+        }
+
+        function generateReport() {
+            const role = state.selectedRole || ROLES[0];
+            const dims = calculateDimensions();
+            
+            // 計算總平均分
+            const avgScore = Math.round(dims.reduce((sum, d) => sum + d.score, 0) / dims.length);
+
+            // 更新報告頭部稱號
+            const clientPrefix = state.clientName ? `${state.clientName} · ` : '';
+            document.getElementById('report-role-icon').innerText = role.emoji;
+            document.getElementById('report-role-name').innerText = `${clientPrefix}${role.name}`;
+            document.getElementById('report-total-score').innerText = avgScore;
+
+            let rankTitle = '銅級見習冒險家';
+            let rankSub = '冒險剛剛開始！有幾個關鍵防護空隙只要補上，安全感馬上翻倍！';
+            if (avgScore >= 82) {
+                rankTitle = '鑽石級人生守護神';
+                rankSub = '太強了！你的五維防護罩幾乎滴水不漏，只需定期微調抗通脹即可！';
+            } else if (avgScore >= 60) {
+                rankTitle = '黃金級潛力守護者';
+                rankSub = '基礎防禦已經很不錯囉！只要再補齊 1-2 塊關鍵拼圖就近乎完美！';
+            }
+            document.getElementById('report-rank-title').innerText = rankTitle;
+            document.getElementById('report-rank-subtitle').innerText = rankSub;
+
+            // 繪製 SVG 雷達圖
+            drawRadarSVG(dims);
+
+            // 渲染五大維度進度條
+            const barsContainer = document.getElementById('dimension-bars-container');
+            barsContainer.innerHTML = dims.map(d => {
+                let barColor = 'bg-emerald-500';
+                let textColor = 'text-emerald-600';
+                let tag = '充足';
+                if (d.score < 45) {
+                    barColor = 'bg-rose-500';
+                    textColor = 'text-rose-600';
+                    tag = '待補強';
+                } else if (d.score < 75) {
+                    barColor = 'bg-amber-500';
+                    textColor = 'text-amber-600';
+                    tag = '有空隙';
+                }
+                return `
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-bold mb-1">
+                            <span class="text-slate-700">${d.label}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.2 rounded text-[10px] bg-slate-100 ${textColor}">${tag}</span>
+                                <span class="${textColor}">${d.score}%</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-700" style="width: ${d.score}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 排序找出「優勢」與「最值得填補的空隙」
+            const sortedDesc = [...dims].sort((a, b) => b.score - a.score);
+            const sortedAsc = [...dims].sort((a, b) => a.score - b.score);
+
+            // 渲染優勢 (取分數最高的 2 項，且分數 >= 50)
+            const strengths = sortedDesc.filter(d => d.score >= 50).slice(0, 2);
+            const strengthsEl = document.getElementById('report-strengths-list');
+            if (strengths.length > 0) {
+                strengthsEl.innerHTML = strengths.map(s => `
+                    <li class="flex items-start gap-2">
+                        <span class="text-emerald-600 font-black mt-0.5">✓</span>
+                        <div>
+                            <span class="font-bold">${s.label} (${s.score}%)：</span>
+                            <span>${s.strengthDesc}</span>
+                        </div>
+                    </li>
+                `).join('');
+            } else {
+                strengthsEl.innerHTML = `
+                    <li class="flex items-start gap-2">
+                        <span class="text-emerald-600 font-black mt-0.5">✓</span>
+                        <span><strong>高風險意識覺醒：</strong>你今天願意花 2 分鐘做防護罩檢測，已經贏過 80% 唔理財嘅人！</span>
+                    </li>
+                `;
+            }
+
+            // 渲染優先填補空隙 (取分數最低的 2 項)
+            const topGaps = sortedAsc.slice(0, 2);
+            const gapsEl = document.getElementById('report-gaps-list');
+            gapsEl.innerHTML = topGaps.map((g, idx) => `
+                <li class="flex items-start gap-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <div>
+                        <span class="font-bold">${g.label} (${g.score}%)：</span>
+                        <span>${g.gapDesc}</span>
+                    </div>
+                </li>
+            `).join('');
+
+            // 生成 3 張「顧問深度對談引導卡」 (針對最弱的 2 個空隙 + 1 個未來規劃問題)
+            const questionDims = [sortedAsc[0], sortedAsc[1], sortedAsc[2]];
+            const discussionContainer = document.getElementById('discussion-cards-container');
+            discussionContainer.innerHTML = questionDims.map((qd, i) => `
+                <div class="bg-white rounded-2xl p-4 border border-indigo-100 shadow-sm hover:border-indigo-300 transition-all">
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">Q${i + 1}</span>
+                        <div class="flex-1">
+                            <div class="text-[11px] font-bold text-indigo-500 mb-0.5">關於「${qd.label}」的小思考：</div>
+                            <p class="font-bold text-slate-800 text-sm sm:text-base leading-snug">「${qd.question}」</p>
+                            ${state.advisorMode ? `
+                                <div class="mt-2.5 pt-2 border-t border-dashed border-indigo-100 text-xs text-indigo-700 flex items-start gap-1.5 bg-indigo-50/60 p-2 rounded-lg">
+                                    <span class="shrink-0">💡</span>
+                                    <span><strong>顧問切入提示：</strong>${qd.advisorHook}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 儲存當前問題供複製按鈕使用
+            window.currentDiscussionQuestions = questionDims.map((q, i) => `Q${i+1}（${q.label}）：${q.question}`);
+        }
+
+        // 繪製五邊形雷達圖 (純 SVG，完美清晰適配所有裝置)
+        function drawRadarSVG(dims) {
+            const svg = document.getElementById('radar-svg');
+            const cx = 160, cy = 152, maxR = 98;
+            const total = dims.length; // 5
+
+            // 計算多邊形頂點座標 (-90度從正上方開始)
+            const getPoint = (index, ratio) => {
+                const angle = (Math.PI * 2 * index) / total - Math.PI / 2;
+                return {
+                    x: cx + maxR * ratio * Math.cos(angle),
+                    y: cy + maxR * ratio * Math.sin(angle)
+                };
+            };
+
+            let svgContent = '';
+
+            // 1. 繪製背景同心五邊形網格 (25%, 50%, 75%, 100%)
+            [0.25, 0.5, 0.75, 1.0].forEach((level, idx) => {
+                const pts = [];
+                for (let i = 0; i < total; i++) {
+                    const p = getPoint(i, level);
+                    pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+                }
+                const isOuter = idx === 3;
+                svgContent += `<polygon points="${pts.join(' ')}" 
+                    fill="${idx % 2 === 0 ? '#f8fafc' : '#ffffff'}" 
+                    stroke="${isOuter ? '#94a3b8' : '#e2e8f0'}" 
+                    stroke-width="${isOuter ? '1.5' : '1'}" 
+                    ${isOuter ? 'stroke-dasharray="4 3"' : ''} />`;
+            });
+
+            // 2. 繪製中心輻射軸線與頂點標籤
+            for (let i = 0; i < total; i++) {
+                const outerP = getPoint(i, 1.0);
+                svgContent += `<line x1="${cx}" y1="${cy}" x2="${outerP.x.toFixed(1)}" y2="${outerP.y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />`;
+
+                // 標籤位置稍微往外推
+                const labelP = getPoint(i, 1.24);
+                const d = dims[i];
+                const scoreColor = d.score < 45 ? '#e11d48' : d.score < 75 ? '#d97706' : '#059669';
+                
+                svgContent += `
+                    <text x="${labelP.x.toFixed(1)}" y="${(labelP.y - 4).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" 
+                          class="font-bold fill-slate-700" style="font-size: 12px;">${d.label}</text>
+                    <text x="${labelP.x.toFixed(1)}" y="${(labelP.y + 11).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" 
+                          class="font-black" fill="${scoreColor}" style="font-size: 11px;">${d.score}%</text>
+                `;
+            }
+
+            // 3. 繪製玩家數值多邊形
+            const dataPts = dims.map((d, i) => {
+                const p = getPoint(i, d.score / 100);
+                return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+            });
+
+            svgContent += `
+                <defs>
+                    <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.45" />
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.25" />
+                    </linearGradient>
+                </defs>
+                <polygon points="${dataPts.join(' ')}" fill="url(#radarGrad)" stroke="#ff6b35" stroke-width="2.5" stroke-linejoin="round" />
+            `;
+
+            // 4. 繪製頂點圓點
+            dims.forEach((d, i) => {
+                const p = getPoint(i, d.score / 100);
+                svgContent += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="#ff6b35" stroke-width="2.5" />`;
+            });
+
+            svg.innerHTML = svgContent;
+        }
+
+        // ==================== 8. 實用附加功能：截圖分享模式 & 複製話術 ====================
+        function toggleSnapshotMode() {
+            state.snapshotMode = !state.snapshotMode;
+            const exitBar = document.getElementById('snapshot-exit-bar');
+            if (state.snapshotMode) {
+                document.body.classList.add('snapshot-mode');
+                exitBar.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                document.body.classList.remove('snapshot-mode');
+                exitBar.classList.add('hidden');
+            }
+        }
+
+        function copyDiscussionQuestions() {
+            if (!window.currentDiscussionQuestions) return;
+            const roleName = state.selectedRole ? state.selectedRole.name : '個人';
+            const textToCopy = `🛡️【人生防護罩檢測 · 延伸討論小問題】(${roleName})\n\n` + window.currentDiscussionQuestions.join('\n\n');
+            
+            // 使用相容性最高的 execCommand('copy')
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製 3 個討論問題，可直接貼上發送！');
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>
